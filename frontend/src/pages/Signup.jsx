@@ -12,98 +12,105 @@ const Signup = () => {
   });
 
   const [errors, setErrors] = useState({});
+  const [googleLoading, setGoogleLoading] = useState(false);
 
-  // Handle input change
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
     setFormData({
       ...formData,
       [name]: type === "checkbox" ? checked : value,
     });
+    setErrors({ ...errors, [name]: "" });
   };
 
-  // Validate inputs
   const validate = () => {
     let newErrors = {};
 
-    if (!formData.email) {
-    newErrors.email = "Please enter your email";
-    } else if (!/\S+@\S+\.\S+/.test(formData.email)) {
-    newErrors.email = "Enter a valid email address";
-    }
+    if (!formData.email) newErrors.email = "Please enter your email";
+    else if (!/\S+@\S+\.\S+/.test(formData.email)) newErrors.email = "Enter a valid email address";
 
-    if (!formData.password) {
-    newErrors.password = "Please enter your password";
-    } else if (formData.password.length < 6) {
-    newErrors.password = "Minimum 6 characters required";
-    }
+    if (!formData.password) newErrors.password = "Please enter your password";
+    else if (formData.password.length < 6) newErrors.password = "Minimum 6 characters required";
 
-    if (!formData.agree) {
-    newErrors.agree = "Please accept the terms to continue";
-    }
-
-return newErrors;
+    if (!formData.agree) newErrors.agree = "Please accept the terms to continue";
 
     return newErrors;
   };
 
-  // Handle submit
   const handleSubmit = (e) => {
     e.preventDefault();
-
     const validationErrors = validate();
     setErrors(validationErrors);
 
-    // If no errors → navigate
     if (Object.keys(validationErrors).length === 0) {
-      navigate("/onboarding"); // 🔥 Navigate here
+      navigate("/onboarding");
     }
   };
 
-  return (
-    <div className="container">
-      <div className="card">
-        <h2>Create your account</h2>
-        <p className="subtitle">
-          Welcome! Please fill in the details to get started.
-        </p>
+  const handleGoogleSignIn = () => {
+    setGoogleLoading(true);
+    // Simulate OAuth network request
+    setTimeout(() => {
+      setGoogleLoading(false);
+      navigate("/onboarding");
+    }, 1500);
+  };
 
-        <button className="google-btn">
-          <img
-            src="https://developers.google.com/identity/images/g-logo.png"
-            alt="google"
-          />
-          Continue with Google
+  return (
+    <div className="auth-page">
+      <div className="auth-card">
+        <h2>Create Account</h2>
+        <p className="auth-subtitle">Welcome! Please fill in details to start.</p>
+
+        <button 
+          className={`google-btn ${googleLoading ? "loading" : ""}`} 
+          onClick={handleGoogleSignIn}
+          disabled={googleLoading}
+        >
+          {googleLoading ? (
+            <div className="spinner"></div>
+          ) : (
+            <>
+              <img src="https://developers.google.com/identity/images/g-logo.png" alt="Google" />
+              Continue with Google
+            </>
+          )}
         </button>
 
-        <div className="divider">
+        <div className="auth-divider">
           <span></span>
           <p>or</p>
           <span></span>
         </div>
 
         <form onSubmit={handleSubmit}>
-          <label>Email address</label>
-          <input
-            type="email"
-            name="email"
-            placeholder="Enter your email address"
-            value={formData.email}
-            onChange={handleChange}
-          />
-          {errors.email && <p className="error">{errors.email}</p>}
+          <div className={`input-group ${errors.email ? "error" : ""}`}>
+            <label>Email Address</label>
+            <input
+              className="auth-input"
+              type="email"
+              name="email"
+              placeholder="you@example.com"
+              value={formData.email}
+              onChange={handleChange}
+            />
+            {errors.email && <p className="auth-error">{errors.email}</p>}
+          </div>
 
-          <label>Password</label>
-          <input
-            type="password"
-            name="password"
-            placeholder="Enter your password"
-            value={formData.password}
-            onChange={handleChange}
-          />
-          {errors.password && <p className="error">{errors.password}</p>}
+          <div className={`input-group ${errors.password ? "error" : ""}`}>
+            <label>Password</label>
+            <input
+              className="auth-input"
+              type="password"
+              name="password"
+              placeholder="••••••••"
+              value={formData.password}
+              onChange={handleChange}
+            />
+            {errors.password && <p className="auth-error">{errors.password}</p>}
+          </div>
 
-          <div className="terms">
+          <div className="auth-terms">
             <input
               type="checkbox"
               name="agree"
@@ -111,18 +118,17 @@ return newErrors;
               onChange={handleChange}
             />
             <span>
-              I agree to the <a href="#">Terms</a> and{" "}
-              <a href="#">Privacy Policy</a>
+              I agree to the <a href="#">Terms</a> and <a href="#">Privacy</a>.
             </span>
           </div>
-          {errors.agree && <p className="error">{errors.agree}</p>}
+          {errors.agree && <p className="auth-error" style={{ marginBottom: "16px", marginTop: "-12px" }}>{errors.agree}</p>}
 
-          <button type="submit" className="continue-btn">
-            Create account →
+          <button type="submit" className="auth-submit-btn">
+            Create Account
           </button>
         </form>
 
-        <p className="signup">
+        <p className="auth-footer">
           Already have an account? <Link to="/">Sign in</Link>
         </p>
       </div>

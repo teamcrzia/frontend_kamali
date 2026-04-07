@@ -2,9 +2,10 @@ import React, { useState } from "react";
 import "../styles/Onboarding.css";
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
-
+import { useNavigate } from "react-router-dom";
 
 const Onboarding = () => {
+  const navigate = useNavigate();
   const [step, setStep] = useState(1);
 
   const [form, setForm] = useState({
@@ -214,8 +215,11 @@ const Onboarding = () => {
         {/* STEP 8 */}
         {step === 8 && (
           <>
-            <h2>You're all set </h2>
-            <button className="done-btn">Done</button>
+            <h2>You're all set!</h2>
+            <p style={{ color: "#94a3b8", marginBottom: "32px", fontSize: "0.95rem" }}>
+              Your profile has been configured. Let's start chatting.
+            </p>
+            <button className="done-btn" onClick={() => navigate("/chat")}>Let's go →</button>
           </>
         )}
       </div>

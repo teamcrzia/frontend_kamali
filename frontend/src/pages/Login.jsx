@@ -1,109 +1,108 @@
 import React, { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import "../styles/Login.css";
 
 const Login = () => {
-  const [formData, setFormData] = useState({
-    email: "",
-    password: "",
-  });
-
+  const navigate = useNavigate();
+  const [formData, setFormData] = useState({ email: "", password: "" });
   const [errors, setErrors] = useState({});
+  const [googleLoading, setGoogleLoading] = useState(false);
 
-  // Handle input change
   const handleChange = (e) => {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value,
-    });
+    setFormData({ ...formData, [e.target.name]: e.target.value });
+    setErrors({ ...errors, [e.target.name]: "" });
   };
 
-  // Validation
-const validate = () => {
-  let newErrors = {};
+  const validate = () => {
+    let newErrors = {};
+    if (!formData.email) newErrors.email = "Please enter your email";
+    else if (!/\S+@\S+\.\S+/.test(formData.email)) newErrors.email = "Enter a valid email address";
 
-  if (!formData.email) {
-    newErrors.email = "Please enter your email";
-  } else if (!/\S+@\S+\.\S+/.test(formData.email)) {
-    newErrors.email = "Enter a valid email address";
-  }
+    if (!formData.password) newErrors.password = "Please enter your password";
+    else if (formData.password.length < 6) newErrors.password = "Password must be at least 6 characters";
 
-  if (!formData.password) {
-    newErrors.password = "Please enter your password";
-  } else if (formData.password.length < 6) {
-    newErrors.password = "Password must be at least 6 characters";
-  }
+    return newErrors;
+  };
 
-  return newErrors;
-};
-
-  // Handle submit
   const handleLogin = (e) => {
     e.preventDefault();
-
     const validationErrors = validate();
     setErrors(validationErrors);
 
     if (Object.keys(validationErrors).length === 0) {
-      alert("Login successful"); // later you can navigate
+      navigate("/chat");
     }
   };
 
-  return (
-    <div className="container">
-      <div className="card">
-        <h2>Sign in</h2>
-        <p className="subtitle">
-          Welcome back! Please sign in to continue
-        </p>
+  const handleGoogleSignIn = () => {
+    setGoogleLoading(true);
+    // Simulate OAuth network request
+    setTimeout(() => {
+      setGoogleLoading(false);
+      navigate("/chat");
+    }, 1500);
+  };
 
-        <button className="google-btn">
-          <img
-            src="https://developers.google.com/identity/images/g-logo.png"
-            alt="google"
-          />
-          Continue with Google
+  return (
+    <div className="auth-page">
+      <div className="auth-card">
+        <h2>Welcome Back</h2>
+        <p className="auth-subtitle">Log in to unleash your SmartAI.</p>
+
+        <button 
+          className={`google-btn ${googleLoading ? "loading" : ""}`} 
+          onClick={handleGoogleSignIn}
+          disabled={googleLoading}
+        >
+          {googleLoading ? (
+            <div className="spinner"></div>
+          ) : (
+            <>
+              <img src="https://developers.google.com/identity/images/g-logo.png" alt="Google" />
+              Continue with Google
+            </>
+          )}
         </button>
 
-        <div className="divider">
+        <div className="auth-divider">
           <span></span>
           <p>or</p>
           <span></span>
         </div>
 
-        {/* FORM START */}
         <form onSubmit={handleLogin}>
-          <input
-            type="email"
-            name="email"
-            placeholder="Enter your email address"
-            value={formData.email}
-            onChange={(e) => {
-              handleChange(e);
-              setErrors({ ...errors, email: "" });
-            }}
-          />
-          {errors.email && <p className="error">{errors.email}</p>}
+          <div className={`input-group ${errors.email ? "error" : ""}`}>
+            <label>Email Address</label>
+            <input
+              className="auth-input"
+              type="email"
+              name="email"
+              placeholder="you@example.com"
+              value={formData.email}
+              onChange={handleChange}
+            />
+            {errors.email && <p className="auth-error">{errors.email}</p>}
+          </div>
 
-          <input
-            type="password"
-            name="password"
-            placeholder="Enter your password"
-            value={formData.password}
-            onChange={(e) => {
-              handleChange(e);
-              setErrors({ ...errors, password: "" });
-            }}
-          />
-          {errors.password && <p className="error">{errors.password}</p>}
+          <div className={`input-group ${errors.password ? "error" : ""}`}>
+            <label>Password</label>
+            <input
+              className="auth-input"
+              type="password"
+              name="password"
+              placeholder="••••••••"
+              value={formData.password}
+              onChange={handleChange}
+            />
+            {errors.password && <p className="auth-error">{errors.password}</p>}
+          </div>
 
-          <button type="submit" className="continue-btn">
-            Continue →
+          <button type="submit" className="auth-submit-btn">
+            Sign In
           </button>
         </form>
-        {/* FORM END */}
 
-        <p className="signup">
+        <p className="auth-footer">
           Don’t have an account? <Link to="/signup">Sign up</Link>
         </p>
       </div>
