@@ -4,27 +4,96 @@ import { useNavigate } from "react-router-dom";
 import {
   MessageSquare, Plus, Menu, Sun, Moon, Send,
   User, Zap, Settings, PanelLeftClose, BookOpen,
-  PenTool, Code, Briefcase, Heart, Copy, ThumbsUp, ThumbsDown, Check, LogOut
+  PenTool, Code, Briefcase, Heart, Copy, ThumbsUp, ThumbsDown, Check, LogOut, LogIn,
+  Brain, Sparkles, X, MoreHorizontal, Share2, Trash2, Pencil
 } from "lucide-react";
 
+
 const initialModes = [
+  { name: "General", icon: <Sparkles size={20} /> },
   { name: "Study", icon: <BookOpen size={20} /> },
   { name: "Content", icon: <PenTool size={20} /> },
   { name: "Code", icon: <Code size={20} /> },
   { name: "Career", icon: <Briefcase size={20} /> },
   { name: "Emotion", icon: <Heart size={20} /> },
+  { name: "Overthinking", icon: <Brain size={20} /> },
 ];
+
+const modeWelcomeText = {
+  General: "How can I help you today?",
+  Study: "What would you like to learn today?",
+  Content: "Let's create something amazing together!",
+  Code: "Ready to write some code? Let's go!",
+  Career: "Let's boost your career journey!",
+  Emotion: "I'm here to listen. How are you feeling?",
+  Overthinking: "Let's untangle your thoughts together.",
+};
 
 export default function App() {
   const navigate = useNavigate();
   const [theme, setTheme] = useState("dark");
   const [sidebarOpen, setSidebarOpen] = useState(true);
-  const [selectedMode, setSelectedMode] = useState("Study");
+  const [selectedMode, setSelectedMode] = useState("General");
   const [input, setInput] = useState("");
   const [messages, setMessages] = useState([]);
   const messagesEndRef = useRef(null);
   const inputRef = useRef(null);
   const [copiedIndex, setCopiedIndex] = useState(null);
+  const [showAuthModal, setShowAuthModal] = useState(false);
+  const [isTemporaryChat, setIsTemporaryChat] = useState(false);
+  const [activeMenuIdx, setActiveMenuIdx] = useState(null);
+
+  const [chatHistory, setChatHistory] = useState([
+    { id: 1, title: "React Hooks Tutorial", icon: <MessageSquare size={16} /> },
+    { id: 2, title: "UI/UX Best Practices", icon: <MessageSquare size={16} /> },
+    { id: 3, title: "Prepare for Interview", icon: <MessageSquare size={16} /> },
+  ]);
+
+
+
+  // Auth state from localStorage
+  const [isLoggedIn, setIsLoggedIn] = useState(() => {
+    return localStorage.getItem("isLoggedIn") === "true";
+  });
+  const [userName, setUserName] = useState(() => {
+    return localStorage.getItem("userName") || "User";
+  });
+
+  // Re-check auth on focus (when returning from login page)
+  useEffect(() => {
+    const handleFocus = () => {
+      const loggedIn = localStorage.getItem("isLoggedIn") === "true";
+      const name = localStorage.getItem("userName") || "User";
+      setIsLoggedIn(loggedIn);
+      setUserName(name);
+    };
+    window.addEventListener("focus", handleFocus);
+    return () => window.removeEventListener("focus", handleFocus);
+  }, []);
+
+  // Also re-check on component mount / navigation back
+  useEffect(() => {
+    const loggedIn = localStorage.getItem("isLoggedIn") === "true";
+    const name = localStorage.getItem("userName") || "User";
+    setIsLoggedIn(loggedIn);
+    setUserName(name);
+  }, []);
+
+  const handleLogout = () => {
+    localStorage.removeItem("isLoggedIn");
+    localStorage.removeItem("userName");
+    setIsLoggedIn(false);
+    setUserName("User");
+    setMessages([]);
+  };
+
+  const handleHistoryAction = (e, action, id) => {
+    e.stopPropagation();
+    console.log(`Action: ${action} on chat ${id}`);
+    setActiveMenuIdx(null);
+    // Placeholder for actual logic
+  };
+
 
   const handleCopy = (text, idx) => {
     navigator.clipboard.writeText(text);
@@ -44,6 +113,13 @@ export default function App() {
 
   const handleSend = () => {
     if (!input.trim()) return;
+
+    // If not logged in, show auth modal
+    if (!isLoggedIn) {
+      setShowAuthModal(true);
+      return;
+    }
+
     setMessages([...messages, { role: "user", text: input }]);
     setInput("");
 
@@ -57,7 +133,16 @@ export default function App() {
         text: "I am SmartAI. This is a simulated response designed to showcase the new modern chat interface. The chat bubbles have been enhanced with interactive action buttons."
       }]);
     }, 1000);
+
+    // PERSISTENCE LOGIC
+    if (selectedMode === "Emotion" && isTemporaryChat) {
+      console.log("Temporary Chat: This message will not be saved to DB.");
+    } else {
+      console.log("Stored Chat: This message will be saved to DB.");
+      // Real DB save logic would happen here
+    }
   };
+
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -114,16 +199,39 @@ export default function App() {
 
         <div className="chat-history-list">
           <p className="history-label">Recent Chats</p>
-          <div className="history-item">
-            <MessageSquare size={16} /> React Hooks Tutorial
-          </div>
-          <div className="history-item">
-            <MessageSquare size={16} /> UI/UX Best Practices
-          </div>
-          <div className="history-item">
-            <MessageSquare size={16} /> Prepare for Interview
-          </div>
+          {chatHistory.map((chat, idx) => (
+            <div key={chat.id} className="history-item-wrapper">
+              <div className="history-item">
+                {chat.icon} <span>{chat.title}</span>
+                <button 
+                  className="history-menu-btn"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setActiveMenuIdx(activeMenuIdx === idx ? null : idx);
+                  }}
+                >
+                  <MoreHorizontal size={16} />
+                </button>
+              </div>
+              
+              {activeMenuIdx === idx && (
+                <div className="history-action-menu">
+                  <button onClick={(e) => handleHistoryAction(e, 'Share', chat.id)}>
+                    <Share2 size={14} /> Share
+                  </button>
+                  <button onClick={(e) => handleHistoryAction(e, 'Rename', chat.id)}>
+                    <Pencil size={14} /> Rename
+                  </button>
+                  <div className="menu-divider" />
+                  <button className="delete-action" onClick={(e) => handleHistoryAction(e, 'Delete', chat.id)}>
+                    <Trash2 size={14} /> Delete
+                  </button>
+                </div>
+              )}
+            </div>
+          ))}
         </div>
+
 
         <div className="sidebar-footer">
           <button className="footer-btn" onClick={toggleTheme}>
@@ -137,15 +245,21 @@ export default function App() {
             <Settings size={18} /> Settings
           </button>
 
-          <div className="user-profile-section">
-            <div className="user-profile-info">
-              <div className="user-avatar-circle">N</div>
-              <span className="user-name">User_Name</span>
+          {isLoggedIn ? (
+            <div className="user-profile-section">
+              <div className="user-profile-info">
+                <div className="user-avatar-circle">{userName.charAt(0).toUpperCase()}</div>
+                <span className="user-name">{userName}</span>
+              </div>
+              <button className="icon-btn logout-btn" onClick={handleLogout} title="Logout">
+                <LogOut size={18} />
+              </button>
             </div>
-            <button className="icon-btn logout-btn" onClick={() => navigate("/")} title="Logout">
-              <LogOut size={18} />
+          ) : (
+            <button className="footer-btn login-nav-btn" onClick={() => navigate("/login")}>
+              <LogIn size={18} /> Log In
             </button>
-          </div>
+          )}
         </div>
       </aside>
 
@@ -157,7 +271,10 @@ export default function App() {
             <div
               key={m.name}
               className={`mode-tab ${selectedMode === m.name ? "active" : ""}`}
-              onClick={() => setSelectedMode(m.name)}
+              onClick={() => {
+                setSelectedMode(m.name);
+                if (m.name !== "Emotion") setIsTemporaryChat(false);
+              }}
             >
               <span className="mode-tab-icon">{m.icon}</span>
               <span>{m.name}</span>
@@ -165,13 +282,31 @@ export default function App() {
           ))}
         </div>
 
+        {/* TOP RIGHT ACTIONS */}
+        <div className="chat-top-actions">
+          {selectedMode === "Emotion" && (
+            <button 
+              className={`temp-chat-toggle ${isTemporaryChat ? 'active' : ''}`}
+              onClick={() => setIsTemporaryChat(!isTemporaryChat)}
+              data-tooltip={isTemporaryChat ? "Temporary mode (Not saved)" : "Storage enabled (Saved)"}
+            >
+              <div className="layered-icon-container">
+                <MessageSquare size={22} />
+                {isTemporaryChat && <div className="icon-tick-overlay"><Check size={12} strokeWidth={3} /></div>}
+              </div>
+            </button>
+
+          )}
+        </div>
+
+
         {/* LAYOUT LOGIC */}
         {messages.length === 0 ? (
           <div className="empty-chat-container">
             <div className="welcome-logo">
               <Zap size={48} fill="currentColor" />
             </div>
-            <h1>How can I help you today?</h1>
+            <h1>{modeWelcomeText[selectedMode]}</h1>
 
             {/* Input centered directly below title */}
             {renderInputArea("centered-input")}
@@ -226,6 +361,30 @@ export default function App() {
           </div>
         )}
       </main>
+
+      {/* AUTH MODAL */}
+      {showAuthModal && (
+        <div className="auth-modal-overlay" onClick={() => setShowAuthModal(false)}>
+          <div className="auth-modal" onClick={(e) => e.stopPropagation()}>
+            <button className="auth-modal-close" onClick={() => setShowAuthModal(false)}>
+              <X size={20} />
+            </button>
+            <div className="auth-modal-icon">
+              <Zap size={32} fill="currentColor" />
+            </div>
+            <h3>Join SmartAI to continue</h3>
+            <p>Sign in to unlock the full power of SmartAI — save chats, personalize responses, and more.</p>
+            <div className="auth-modal-buttons">
+              <button className="auth-modal-btn login" onClick={() => navigate("/login")}>
+                Log In
+              </button>
+              <button className="auth-modal-btn signup" onClick={() => navigate("/signup")}>
+                Sign Up
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

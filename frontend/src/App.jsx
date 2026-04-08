@@ -9,10 +9,10 @@ function App() {
   return (
     <Router>
       <Routes>
-        <Route path="/" element={<Login />} />
+        <Route path="/login" element={<Login />} />
         <Route path="/signup" element={<Signup />} />
         <Route path="/onboarding" element={<Onboarding />} />
-        <Route path="/chat" element={<ChatWithAi />} />
+        <Route path="/" element={<ChatWithAi />} />
       </Routes>
     </Router>
   );

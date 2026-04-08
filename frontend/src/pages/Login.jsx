@@ -30,7 +30,12 @@ const Login = () => {
     setErrors(validationErrors);
 
     if (Object.keys(validationErrors).length === 0) {
-      navigate("/chat");
+      // Store auth state
+      localStorage.setItem("isLoggedIn", "true");
+      // Extract name from email (before @) as display name
+      const displayName = formData.email.split("@")[0];
+      localStorage.setItem("userName", displayName);
+      navigate("/");
     }
   };
 
@@ -39,7 +44,10 @@ const Login = () => {
     // Simulate OAuth network request
     setTimeout(() => {
       setGoogleLoading(false);
-      navigate("/chat");
+      // Store auth state
+      localStorage.setItem("isLoggedIn", "true");
+      localStorage.setItem("userName", "Google User");
+      navigate("/");
     }, 1500);
   };
 

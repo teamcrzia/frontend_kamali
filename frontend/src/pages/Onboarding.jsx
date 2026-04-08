@@ -1,8 +1,19 @@
 import React, { useState } from "react";
 import "../styles/Onboarding.css";
-import DatePicker from "react-datepicker";
-import "react-datepicker/dist/react-datepicker.css";
 import { useNavigate } from "react-router-dom";
+
+const months = [
+  "January", "February", "March", "April", "May", "June",
+  "July", "August", "September", "October", "November", "December"
+];
+
+const getDaysInMonth = (month, year) => {
+  if (!month || !year) return 31;
+  return new Date(year, month, 0).getDate();
+};
+
+const currentYear = new Date().getFullYear();
+const years = Array.from({ length: 100 }, (_, i) => currentYear - i);
 
 const Onboarding = () => {
   const navigate = useNavigate();
@@ -10,11 +21,10 @@ const Onboarding = () => {
 
   const [form, setForm] = useState({
     name: "",
-    dob: null,   // ✅ add this
+    dobDay: "",
+    dobMonth: "",
+    dobYear: "",
     role: "",
-    interest: "",
-    goal: "",
-    responseStyle: "",
     struggle: "",
   });
 
@@ -22,31 +32,22 @@ const Onboarding = () => {
 
   const handleChange = (key, value) => {
     setForm({ ...form, [key]: value });
-    setError(""); // clear error when user interacts
+    setError("");
   };
 
-  // ✅ VALIDATION FUNCTION
   const validateStep = () => {
     switch (step) {
       case 1:
         if (!form.name.trim()) return "Please enter your name";
         break;
       case 2:
-        if (!form.dob) return "Please select your date of birth";
+        if (!form.dobDay || !form.dobMonth || !form.dobYear)
+          return "Please select your complete date of birth";
         break;
       case 3:
         if (!form.role) return "Please choose your role";
         break;
       case 4:
-        if (!form.interest) return "Please provide this detail";
-        break;
-      case 5:
-        if (!form.goal) return "Please select your goal";
-        break;
-      case 6:
-        if (!form.responseStyle) return "Please select a response style";
-        break;
-      case 7:
         if (!form.struggle) return "Please select an option";
         break;
       default:
@@ -64,7 +65,12 @@ const Onboarding = () => {
     setStep(step + 1);
   };
 
-  const progress = (step / 8) * 100;
+  const progress = (step / 5) * 100;
+
+  const maxDays = getDaysInMonth(
+    parseInt(form.dobMonth),
+    parseInt(form.dobYear)
+  );
 
   return (
     <div className="onboard-container">
@@ -78,10 +84,11 @@ const Onboarding = () => {
         {/* STEP 1 */}
         {step === 1 && (
           <>
-            <h2>What’s your name?</h2>
+            <h2>What's your name?</h2>
             <input
               type="text"
               placeholder="Enter your name"
+              value={form.name}
               onChange={(e) => handleChange("name", e.target.value)}
             />
             {error && <p className="error">{error}</p>}
@@ -89,27 +96,58 @@ const Onboarding = () => {
           </>
         )}
 
-        {/* STEP 2 */}
+        {/* STEP 2 — Enhanced DOB */}
         {step === 2 && (
           <>
-            <h2>Select your Date of Birth</h2>
-
-            <div className="calendar-container">
-              <DatePicker
-                selected={form.dob}
-                onChange={(date) => handleChange("dob", date)}
-                dateFormat="dd/MM/yyyy"
-                showYearDropdown
-                scrollableYearDropdown
-                yearDropdownItemNumber={100}
-                maxDate={new Date()} // prevent future dates
-                placeholderText="Select your date of birth"
-                className="date-input"
-              />
+            <h2>When were you born?</h2>
+            <p className="dob-subtitle">This helps us personalize your experience</p>
+            <div className="dob-picker">
+              <div className="dob-select-group">
+                <label className="dob-label">Day</label>
+                <select
+                  className="dob-select"
+                  value={form.dobDay}
+                  onChange={(e) => handleChange("dobDay", e.target.value)}
+                >
+                  <option value="">—</option>
+                  {Array.from({ length: maxDays }, (_, i) => i + 1).map((d) => (
+                    <option key={d} value={d}>{d}</option>
+                  ))}
+                </select>
+              </div>
+              <div className="dob-select-group">
+                <label className="dob-label">Month</label>
+                <select
+                  className="dob-select"
+                  value={form.dobMonth}
+                  onChange={(e) => handleChange("dobMonth", e.target.value)}
+                >
+                  <option value="">—</option>
+                  {months.map((m, i) => (
+                    <option key={m} value={i + 1}>{m}</option>
+                  ))}
+                </select>
+              </div>
+              <div className="dob-select-group">
+                <label className="dob-label">Year</label>
+                <select
+                  className="dob-select"
+                  value={form.dobYear}
+                  onChange={(e) => handleChange("dobYear", e.target.value)}
+                >
+                  <option value="">—</option>
+                  {years.map((y) => (
+                    <option key={y} value={y}>{y}</option>
+                  ))}
+                </select>
+              </div>
             </div>
-
+            {form.dobDay && form.dobMonth && form.dobYear && (
+              <div className="dob-preview">
+                📅 {form.dobDay} {months[parseInt(form.dobMonth) - 1]}, {form.dobYear}
+              </div>
+            )}
             {error && <p className="error">{error}</p>}
-
             <button onClick={next}>Next →</button>
           </>
         )}
@@ -120,13 +158,13 @@ const Onboarding = () => {
             <h2>What do you want help with?</h2>
             <div className="options">
               {["Student", "Creator", "Developer", "Job Seeker", "General"].map((role) => (
-                    <button
-                        key={role}
-                        className={form.role === role ? "option active" : "option"}
-                        onClick={() => handleChange("role", role)}
-                    >
-                        {role}
-                    </button>
+                <button
+                  key={role}
+                  className={form.role === role ? "option active" : "option"}
+                  onClick={() => handleChange("role", role)}
+                >
+                  {role}
+                </button>
               ))}
             </div>
             {error && <p className="error">{error}</p>}
@@ -137,89 +175,31 @@ const Onboarding = () => {
         {/* STEP 4 */}
         {step === 4 && (
           <>
-            <h2>Tell us more</h2>
-            <input
-              placeholder="Enter your interest / detail"
-              onChange={(e) => handleChange("interest", e.target.value)}
-            />
+            <h2>What do you struggle with?</h2>
+            <div className="options">
+              {["Time", "Concepts", "Consistency", "Content"].map((s) => (
+                <button
+                  key={s}
+                  className={form.struggle === s ? "option active" : "option"}
+                  onClick={() => handleChange("struggle", s)}
+                >
+                  {s}
+                </button>
+              ))}
+            </div>
             {error && <p className="error">{error}</p>}
-            <button onClick={next}>Next →</button>
+            <button onClick={next} disabled={!form.struggle}>Next →</button>
           </>
         )}
 
         {/* STEP 5 */}
         {step === 5 && (
-            <>
-                <h2>Your goal?</h2>
-                <div className="options">
-                {["Learn", "Build Projects", "Get Job", "Practice"].map((g) => (
-                    <button
-                    key={g}
-                    className={form.goal === g ? "option active" : "option"}
-                    onClick={() => handleChange("goal", g)}
-                    >
-                    {g}
-                    </button>
-                ))}
-                </div>
-                {error && <p className="error">{error}</p>}
-                <button onClick={next} disabled={!form.goal}>
-                Next →
-                </button>
-            </>
-        )}
-
-        {step === 6 && (
-            <>
-                <h2>How should AI respond?</h2>
-                <div className="options">
-                {["Simple", "Detailed", "Friendly", "Professional"].map((r) => (
-                    <button
-                    key={r}
-                    className={form.responseStyle === r ? "option active" : "option"}
-                    onClick={() => handleChange("responseStyle", r)}
-                    >
-                    {r}
-                    </button>
-                ))}
-                </div>
-                {error && <p className="error">{error}</p>}
-                <button onClick={next} disabled={!form.responseStyle}>
-                Next →
-                </button>
-            </>
-        )}
-
-        {/* STEP 7 */}
-        {step === 7 && (
-            <>
-                <h2>What do you struggle with?</h2>
-                <div className="options">
-                {["Time", "Concepts", "Consistency", "Content"].map((s) => (
-                    <button
-                    key={s}
-                    className={form.struggle === s ? "option active" : "option"}
-                    onClick={() => handleChange("struggle", s)}
-                    >
-                    {s}
-                    </button>
-                ))}
-                </div>
-                {error && <p className="error">{error}</p>}
-                <button onClick={next} disabled={!form.struggle}>
-                Next →
-                </button>
-            </>       
-        )}
-
-        {/* STEP 8 */}
-        {step === 8 && (
           <>
             <h2>You're all set!</h2>
             <p style={{ color: "#94a3b8", marginBottom: "32px", fontSize: "0.95rem" }}>
               Your profile has been configured. Let's start chatting.
             </p>
-            <button className="done-btn" onClick={() => navigate("/chat")}>Let's go →</button>
+            <button className="done-btn" onClick={() => navigate("/")}>Let's go →</button>
           </>
         )}
       </div>
@@ -227,4 +207,4 @@ const Onboarding = () => {
   );
 };
 
-export default Onboarding;
+export default Onboarding;
