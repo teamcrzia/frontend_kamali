@@ -16,6 +16,12 @@ export default function OrderSummary() {
     ],
   };
 
+  // Extract numeric price from string (remove ₹ symbol)
+  const numericPrice = parseFloat(plan.price.replace(/[^0-9.]/g, ""));
+  const tax = 0; // Tax is 0% for now
+  const taxAmount = (numericPrice * tax) / 100;
+  const totalAmount = numericPrice + taxAmount;
+
 
 
   return (
@@ -72,13 +78,13 @@ export default function OrderSummary() {
                 <span className="summary-value">{plan.price}</span>
               </div>
               <div className="summary-row">
-                <span className="summary-label">Tax (2%)</span>
-                <span className="summary-value">+₹{(plan.price === "₹19" ? 0.38 : 6.98).toFixed(2)}</span>
+                <span className="summary-label">Tax ({tax}%)</span>
+                <span className="summary-value">+₹{taxAmount.toFixed(2)}</span>
               </div>
               <div className="summary-row summary-total">
                 <span className="summary-label">Total Amount</span>
                 <span className="summary-value total-price">
-                  {plan.price === "₹19" ? "₹19.38" : "₹355.98"}
+                  ₹{totalAmount.toFixed(2)}
                 </span>
               </div>
             </div>
