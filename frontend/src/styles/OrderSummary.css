@@ -1,7 +1,7 @@
 /* Order Summary Page - Override auth-page constraints */
-.auth-page {
+.order-summary-wrapper {
   height: auto !important;
-  min-height: auto !important;
+  min-height: 100vh !important;
   width: 100% !important;
   display: block !important;
   padding: 0 !important;
@@ -9,6 +9,7 @@
   overflow: visible !important;
   justify-content: unset !important;
   align-items: unset !important;
+  position: relative !important;
 }
 
 /* Order Summary Page */
@@ -103,6 +104,45 @@
   border-radius: 12px;
   padding: 25px;
   margin-top: 15px;
+}
+
+/* Coupon Section */
+.coupon-container {
+  display: flex;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.coupon-input {
+  flex: 1;
+  padding: 12px 16px;
+  border: 2px solid #e5e5e5;
+  border-radius: 10px;
+  font-size: 0.95rem;
+  outline: none;
+  transition: all 0.3s ease;
+  background: #ffffff;
+}
+
+.coupon-input:focus {
+  border-color: #0055cc;
+  box-shadow: 0 0 0 4px rgba(0, 85, 204, 0.1);
+}
+
+.apply-btn {
+  padding: 12px 24px;
+  background: #f0f5ff;
+  border: 2px solid #0055cc;
+  border-radius: 10px;
+  color: #0055cc;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.apply-btn:hover {
+  background: #0055cc;
+  color: #ffffff;
 }
 
 .plan-name-summary {

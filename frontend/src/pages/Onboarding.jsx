@@ -197,9 +197,9 @@ const Onboarding = () => {
           <>
             <h2>You're all set!</h2>
             <p style={{ color: "#94a3b8", marginBottom: "32px", fontSize: "0.95rem" }}>
-              Your profile has been configured. Let's start chatting.
+              Your profile has been configured. Please log in to your account to continue.
             </p>
-            <button className="done-btn" onClick={() => navigate("/")}>Let's go →</button>
+            <button className="done-btn" onClick={() => navigate("/login")}>Go to Login →</button>
           </>
         )}
       </div>

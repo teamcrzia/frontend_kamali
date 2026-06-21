@@ -25,7 +25,7 @@ export default function OrderSummary() {
 
 
   return (
-    <div className="auth-page">
+    <div className="auth-page order-summary-wrapper">
       <div className="order-summary-container">
         <div className="order-header">
           <h1 className="order-title">Order Summary</h1>
@@ -58,6 +58,12 @@ export default function OrderSummary() {
                   ))}
                 </ul>
               </div>
+            </div>
+
+            {/* Coupon Section */}
+            <div className="coupon-container">
+              <input type="text" placeholder="Enter coupon code" className="coupon-input" />
+              <button className="apply-btn">Apply</button>
             </div>
           </div>
 
@@ -92,7 +98,7 @@ export default function OrderSummary() {
 
           {/* Proceed to Payment Section */}
           <div className="proceed-section">
-            <button className="proceed-btn">
+            <button className="proceed-btn" onClick={() => navigate("/payment-success", { state: { plan } })}>
               Proceed to Payment
             </button>
             <p className="payment-info">

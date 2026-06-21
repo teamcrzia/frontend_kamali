@@ -6,6 +6,9 @@ import Onboarding from "./pages/Onboarding.jsx";
 import Signup from "./pages/Signup.jsx";
 import Login from "./pages/Login.jsx"
 import ChatWithAi from "./pages/ChatWithAi.jsx"
+import Settings from "./pages/Settings.jsx"
+import PaymentSuccess from "./pages/PaymentSuccess.jsx"
+
 function App() {
   return (
     <Router>
@@ -16,6 +19,8 @@ function App() {
         <Route path="/" element={<ChatWithAi />} />
         <Route path="/pricing" element={<PricingPage />} />
         <Route path="/order-summary" element={<OrderSummary />} />
+        <Route path="/settings" element={<Settings />} />
+        <Route path="/payment-success" element={<PaymentSuccess />} />
       </Routes>
     </Router>
   );

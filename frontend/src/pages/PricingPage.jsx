@@ -1,5 +1,6 @@
 
 import { useNavigate } from "react-router-dom";
+import { ArrowLeft } from "lucide-react";
 import "../styles/PricingPage.css";
 const plans = [
   {
@@ -54,9 +55,14 @@ export default function PricingPage() {
   };
 
   return (
-    <div className="auth-page">
+    <div className="auth-page pricing-page-wrapper">
         <div className="pricing-page">
-        <h1 className="pricing-title">Upgrade your plan </h1>
+          <div className="pricing-header">
+            <button className="back-nav-btn" onClick={() => navigate("/")} title="Back to Chat">
+              <ArrowLeft size={24} />
+            </button>
+            <h1 className="pricing-title">Upgrade your plan</h1>
+          </div>
 
         <div className="pricing-container">
         {plans.map((plan, index) => (

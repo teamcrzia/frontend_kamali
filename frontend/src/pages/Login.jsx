@@ -53,7 +53,7 @@ const Login = () => {
 
   return (
     <div className="auth-page">
-      <div className="auth-card">
+      <div className="auth-card" style={{ margin: "auto" }}>
         <h2>Welcome Back</h2>
         <p className="auth-subtitle">Log in to unleash your SmartAI.</p>
 

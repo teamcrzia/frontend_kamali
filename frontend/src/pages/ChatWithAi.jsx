@@ -5,7 +5,7 @@ import {
   MessageSquare, Plus, Menu, Sun, Moon, Send,
   User, Zap, Settings, PanelLeftClose, BookOpen,
   PenTool, Code, Briefcase, Heart, Copy, ThumbsUp, ThumbsDown, Check, LogOut, LogIn,
-  Brain, Sparkles, X, MoreHorizontal, Share2, Trash2, Pencil
+  Brain, Sparkles, X, MoreHorizontal, Share2, Trash2, Pencil, Crown
 } from "lucide-react";
 
 
@@ -29,10 +29,51 @@ const modeWelcomeText = {
   Overthinking: "Let's untangle your thoughts together.",
 };
 
+const modeSuggestedQuestions = {
+  General: [
+    "Draft a professional email...",
+    "What are some healthy dinner recipes?",
+    "Explain quantum computing simply"
+  ],
+  Study: [
+    "Create a study schedule for finals",
+    "Explain the theory of relativity",
+    "Quiz me on world history"
+  ],
+  Content: [
+    "Give me 5 blog post ideas for tech",
+    "Write a catchy Instagram caption",
+    "Draft a tweet thread about AI"
+  ],
+  Code: [
+    "How do I use React context?",
+    "Write a Python script to scrape a website",
+    "Debug this JavaScript error for me"
+  ],
+  Career: [
+    "How to prepare for a behavioral interview?",
+    "Review my resume bullet points",
+    "Tips for negotiating a salary offer"
+  ],
+  Emotion: [
+    "I'm feeling overwhelmed today...",
+    "How can I manage my stress better?",
+    "Help me practice mindfulness"
+  ],
+  Overthinking: [
+    "I can't stop thinking about a mistake I made",
+    "Help me break down a big decision",
+    "How do I stop worrying about the future?"
+  ],
+};
+
 export default function App() {
   const navigate = useNavigate();
-  const [theme, setTheme] = useState("dark");
-  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [theme, setTheme] = useState(() => localStorage.getItem("appTheme") || "dark");
+  useEffect(() => {
+    localStorage.setItem("appTheme", theme);
+  }, [theme]);
+  const [sidebarOpen, setSidebarOpen] = useState(() => window.innerWidth > 768);
   const [selectedMode, setSelectedMode] = useState("General");
   const [input, setInput] = useState("");
   const [messages, setMessages] = useState([]);
@@ -111,8 +152,9 @@ export default function App() {
     setTheme(theme === "dark" ? "light" : "dark");
   };
 
-  const handleSend = () => {
-    if (!input.trim()) return;
+  const handleSend = (optionalText) => {
+    const textToSend = typeof optionalText === 'string' ? optionalText : input;
+    if (!textToSend.trim()) return;
 
     // If not logged in, show auth modal
     if (!isLoggedIn) {
@@ -120,8 +162,8 @@ export default function App() {
       return;
     }
 
-    setMessages([...messages, { role: "user", text: input }]);
-    setInput("");
+    setMessages([...messages, { role: "user", text: textToSend }]);
+    if (textToSend === input) setInput("");
 
     // Auto-focus input after send
     setTimeout(() => inputRef.current?.focus(), 50);
@@ -181,6 +223,11 @@ export default function App() {
         </button>
       )}
 
+      {/* MOBILE SIDEBAR OVERLAY */}
+      {sidebarOpen && (
+        <div className="mobile-sidebar-overlay" onClick={() => setSidebarOpen(false)}></div>
+      )}
+
       {/* SIDEBAR */}
       <aside className={`chat-sidebar ${sidebarOpen ? "open" : "closed"}`}>
         <div className="sidebar-header">
@@ -234,6 +281,10 @@ export default function App() {
 
 
         <div className="sidebar-footer">
+          <button className="footer-btn upgrade-pro-btn" onClick={() => navigate("/pricing")}>
+            <Crown size={18} fill="#f59e0b" color="#f59e0b" /> 
+            <span>Upgrade to Pro</span>
+          </button>
           <button className="footer-btn" onClick={toggleTheme}>
             {theme === "dark" ? (
               <><Sun size={18} /> Light Mode</>
@@ -241,7 +292,7 @@ export default function App() {
               <><Moon size={18} /> Dark Mode</>
             )}
           </button>
-          <button className="footer-btn">
+          <button className="footer-btn" onClick={() => navigate("/settings")}>
             <Settings size={18} /> Settings
           </button>
 
@@ -308,7 +359,19 @@ export default function App() {
             </div>
             <h1>{modeWelcomeText[selectedMode]}</h1>
 
-            {/* Input centered directly below title */}
+            <div className="suggested-questions-grid">
+              {modeSuggestedQuestions[selectedMode].map((q, idx) => (
+                <button 
+                  key={idx}
+                  className="suggested-question-card"
+                  onClick={() => handleSend(q)}
+                >
+                  <p>{q}</p>
+                </button>
+              ))}
+            </div>
+
+            {/* Input centered directly below title/suggestions */}
             {renderInputArea("centered-input")}
           </div>
         ) : (
