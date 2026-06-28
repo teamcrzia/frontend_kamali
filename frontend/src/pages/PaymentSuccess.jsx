@@ -14,6 +14,7 @@ export default function PaymentSuccess() {
     price: "₹349",
     duration: "INR / month"
   };
+  const fromVideoCreate = location.state?.fromVideoCreate || false;
 
   // Mock date for next billing (30 days from now)
   const nextBillingDate = new Date();
@@ -83,8 +84,8 @@ export default function PaymentSuccess() {
         </div>
 
         {/* MAIN CTA */}
-        <button className="start-pro-btn" onClick={() => navigate("/")}>
-          Start Your First Pro Chat
+        <button className="start-pro-btn" onClick={() => navigate("/", { state: fromVideoCreate ? { activateVideoMode: true } : {} })}>
+          {fromVideoCreate ? "Start Creating Your Video" : "Start Your First Pro Chat"}
           <ArrowRight size={18} />
         </button>
 

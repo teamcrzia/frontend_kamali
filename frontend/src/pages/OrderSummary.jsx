@@ -15,6 +15,7 @@ export default function OrderSummary() {
       "Overthinking AI",
     ],
   };
+  const fromVideoCreate = location.state?.fromVideoCreate || false;
 
   // Extract numeric price from string (remove ₹ symbol)
   const numericPrice = parseFloat(plan.price.replace(/[^0-9.]/g, ""));
@@ -98,7 +99,7 @@ export default function OrderSummary() {
 
           {/* Proceed to Payment Section */}
           <div className="proceed-section">
-            <button className="proceed-btn" onClick={() => navigate("/payment-success", { state: { plan } })}>
+            <button className="proceed-btn" onClick={() => navigate("/payment-success", { state: { plan, fromVideoCreate } })}>
               Proceed to Payment
             </button>
             <p className="payment-info">

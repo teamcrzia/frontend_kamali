@@ -1,13 +1,89 @@
 import "../styles/ChatWithAi.css";
 import { useState, useRef, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import {
   MessageSquare, Plus, Menu, Sun, Moon, Send,
   User, Zap, Settings, PanelLeftClose, BookOpen,
   PenTool, Code, Briefcase, Heart, Copy, ThumbsUp, ThumbsDown, Check, LogOut, LogIn,
-  Brain, Sparkles, X, MoreHorizontal, Share2, Trash2, Pencil, Crown
+  Brain, Sparkles, X, MoreHorizontal, Share2, Trash2, Pencil, Crown,
+  File, Camera, Monitor, Image,
+  Mail, UtensilsCrossed, Atom, CalendarDays, Globe, FlaskConical,
+  HelpCircle, Lightbulb, Terminal, Bug,
+  ClipboardList, Star, TrendingUp, Frown, Wind, Flower2, Repeat2, Scale, Clock
 } from "lucide-react";
 
+const Instagram = ({ size = 24, ...props }) => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width={size}
+    height={size}
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    {...props}
+  >
+    <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+    <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+    <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+  </svg>
+);
+
+const Twitter = ({ size = 24, ...props }) => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width={size}
+    height={size}
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    {...props}
+  >
+    <path d="M22 4s-.7 2.1-2 3.4c1.6 10-9.4 17.3-18 11.6 2.2.1 4.4-.6 6-2C3 15.5.5 9.6 3 5c2.2 2.6 5.6 4.1 9 4-.9-4.2 4-6.6 7-3.8 1.1 0 3-1.2 3-1.2z" />
+  </svg>
+);
+
+
+// Theme-aware SVG icons for Create Image / Create Video
+const CreateImageIcon = ({ size = 18 }) => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width={size}
+    height={size}
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    <rect x="3" y="3" width="18" height="18" rx="3" />
+    <circle cx="8.5" cy="8.5" r="1.5" />
+    <polyline points="21 15 16 10 5 21" />
+  </svg>
+);
+
+const CreateVideoIcon = ({ size = 18 }) => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width={size}
+    height={size}
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    <polygon points="23 7 16 12 23 17 23 7" />
+    <rect x="1" y="5" width="15" height="14" rx="2" />
+  </svg>
+);
 
 const initialModes = [
   { name: "General", icon: <Sparkles size={20} /> },
@@ -31,44 +107,45 @@ const modeWelcomeText = {
 
 const modeSuggestedQuestions = {
   General: [
-    "Draft a professional email...",
-    "What are some healthy dinner recipes?",
-    "Explain quantum computing simply"
+    { icon: <Mail size={18} />, text: "Draft a professional email..." },
+    { icon: <UtensilsCrossed size={18} />, text: "What are some healthy dinner recipes?" },
+    { icon: <Atom size={18} />, text: "Explain quantum computing simply" },
   ],
   Study: [
-    "Create a study schedule for finals",
-    "Explain the theory of relativity",
-    "Quiz me on world history"
+    { icon: <CalendarDays size={18} />, text: "Create a study schedule for finals" },
+    { icon: <FlaskConical size={18} />, text: "Explain the theory of relativity" },
+    { icon: <Globe size={18} />, text: "Quiz me on world history" },
   ],
   Content: [
-    "Give me 5 blog post ideas for tech",
-    "Write a catchy Instagram caption",
-    "Draft a tweet thread about AI"
+    { icon: <Lightbulb size={18} />, text: "Give me 5 blog post ideas for tech" },
+    { icon: <Instagram size={18} />, text: "Write a catchy Instagram caption" },
+    { icon: <Twitter size={18} />, text: "Draft a tweet thread about AI" },
   ],
   Code: [
-    "How do I use React context?",
-    "Write a Python script to scrape a website",
-    "Debug this JavaScript error for me"
+    { icon: <HelpCircle size={18} />, text: "How do I use React context?" },
+    { icon: <Terminal size={18} />, text: "Write a Python script to scrape a website" },
+    { icon: <Bug size={18} />, text: "Debug this JavaScript error for me" },
   ],
   Career: [
-    "How to prepare for a behavioral interview?",
-    "Review my resume bullet points",
-    "Tips for negotiating a salary offer"
+    { icon: <ClipboardList size={18} />, text: "How to prepare for a behavioral interview?" },
+    { icon: <Star size={18} />, text: "Review my resume bullet points" },
+    { icon: <TrendingUp size={18} />, text: "Tips for negotiating a salary offer" },
   ],
   Emotion: [
-    "I'm feeling overwhelmed today...",
-    "How can I manage my stress better?",
-    "Help me practice mindfulness"
+    { icon: <Frown size={18} />, text: "I'm feeling overwhelmed today..." },
+    { icon: <Wind size={18} />, text: "How can I manage my stress better?" },
+    { icon: <Flower2 size={18} />, text: "Help me practice mindfulness" },
   ],
   Overthinking: [
-    "I can't stop thinking about a mistake I made",
-    "Help me break down a big decision",
-    "How do I stop worrying about the future?"
+    { icon: <Repeat2 size={18} />, text: "I can't stop thinking about a mistake I made" },
+    { icon: <Scale size={18} />, text: "Help me break down a big decision" },
+    { icon: <Clock size={18} />, text: "How do I stop worrying about the future?" },
   ],
 };
 
 export default function App() {
   const navigate = useNavigate();
+  const location = useLocation();
   const [theme, setTheme] = useState(() => localStorage.getItem("appTheme") || "dark");
   useEffect(() => {
     localStorage.setItem("appTheme", theme);
@@ -83,6 +160,30 @@ export default function App() {
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [isTemporaryChat, setIsTemporaryChat] = useState(false);
   const [activeMenuIdx, setActiveMenuIdx] = useState(null);
+
+  // Create Image / Create Video mode state
+  const [createMode, setCreateMode] = useState(null); // null | 'image' | 'video'
+
+  // Attachments State & Refs
+  const [attachments, setAttachments] = useState([]);
+  const [attachmentMenuOpen, setAttachmentMenuOpen] = useState(false);
+  const [webcamOpen, setWebcamOpen] = useState(false);
+  const [webcamStream, setWebcamStream] = useState(null);
+  const webcamStreamRef = useRef(null); // always-current ref to avoid state closure bug
+  const [isMobileDevice, setIsMobileDevice] = useState(window.innerWidth <= 768);
+
+  const fileInputRef = useRef(null);
+  const photoInputRef = useRef(null);
+  const cameraInputRef = useRef(null);
+  const videoRef = useRef(null);
+
+  useEffect(() => {
+    const handleResize = () => {
+      setIsMobileDevice(window.innerWidth <= 768);
+    };
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
 
   const [chatHistory, setChatHistory] = useState([
     { id: 1, title: "React Hooks Tutorial", icon: <MessageSquare size={16} /> },
@@ -120,6 +221,195 @@ export default function App() {
     setUserName(name);
   }, []);
 
+  // Close menus on outside click
+  useEffect(() => {
+    const handleOutsideClick = () => {
+      setActiveMenuIdx(null);
+      setAttachmentMenuOpen(false);
+    };
+    document.addEventListener("click", handleOutsideClick);
+    return () => document.removeEventListener("click", handleOutsideClick);
+  }, []);
+
+
+  // Detect return from PaymentSuccess with videoMode flag
+  useEffect(() => {
+    if (location.state?.activateVideoMode) {
+      setCreateMode("video");
+      // Clear state so refresh doesn't re-trigger
+      window.history.replaceState({}, document.title);
+    }
+  }, [location.state]);
+
+  const handleFileChange = (e) => {
+    const files = Array.from(e.target.files);
+    if (files.length === 0) return;
+    
+    const newAttachments = files.map(file => ({
+      id: Date.now() + Math.random().toString(36).substr(2, 9),
+      name: file.name,
+      type: file.type,
+      url: URL.createObjectURL(file),
+      file: file
+    }));
+    
+    setAttachments(prev => [...prev, ...newAttachments]);
+    setAttachmentMenuOpen(false);
+    e.target.value = "";
+  };
+
+  const removeAttachment = (id) => {
+    setAttachments(prev => {
+      const target = prev.find(att => att.id === id);
+      if (target && target.url) {
+        URL.revokeObjectURL(target.url);
+      }
+      return prev.filter(att => att.id !== id);
+    });
+  };
+
+  const startWebcam = async () => {
+    try {
+      setAttachmentMenuOpen(false);
+      const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+      // Store in ref immediately so capturePhoto always reads the live value
+      webcamStreamRef.current = stream;
+      setWebcamStream(stream);
+      setWebcamOpen(true);
+      // Attach stream to video element once modal is in DOM using rAF loop
+      const attachStream = () => {
+        if (videoRef.current) {
+          videoRef.current.srcObject = stream;
+          videoRef.current.play().catch(() => {});
+        } else {
+          requestAnimationFrame(attachStream);
+        }
+      };
+      requestAnimationFrame(attachStream);
+    } catch (err) {
+      console.error("Webcam access error:", err);
+      if (err.name === "NotAllowedError" || err.name === "PermissionDeniedError") {
+        alert("Camera permission denied. Please allow camera access in your browser settings.");
+      } else if (err.name === "NotFoundError") {
+        alert("No camera found. Please connect a camera and try again.");
+      } else {
+        alert("Could not access camera: " + err.message);
+      }
+    }
+  };
+
+  const stopWebcam = () => {
+    const stream = webcamStreamRef.current;
+    if (stream) {
+      stream.getTracks().forEach(track => track.stop());
+      webcamStreamRef.current = null;
+      setWebcamStream(null);
+    }
+    if (videoRef.current) {
+      videoRef.current.srcObject = null;
+    }
+    setWebcamOpen(false);
+  };
+
+  // ── Shared helper: push a Blob as an attachment preview in the input area ──
+  const addBlobAsAttachment = (blob, filename, mimeType) => {
+    if (!blob) {
+      alert("Capture failed — no image was produced. Please try again.");
+      return;
+    }
+    // Use Blob directly with URL.createObjectURL (no new File() needed)
+    const url = URL.createObjectURL(blob);
+    const attachment = {
+      id: Date.now().toString() + Math.random().toString(36).substr(2, 5),
+      name: filename,
+      type: mimeType,
+      url,
+      file: blob,
+    };
+    setAttachments(prev => [...prev, attachment]);
+  };
+
+  const capturePhoto = async () => {
+    const stream = webcamStreamRef.current;
+    const video = videoRef.current;
+    if (!stream || !video) { alert("Camera not active. Please open camera and try again."); return; }
+
+    // Wait for video to have a decodable frame if not ready yet
+    if (video.readyState < 2) {
+      await new Promise(resolve => {
+        video.addEventListener("canplay", resolve, { once: true });
+        setTimeout(resolve, 2000);
+      });
+    }
+
+    const width = video.videoWidth || 640;
+    const height = video.videoHeight || 480;
+    const canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
+    canvas.getContext("2d").drawImage(video, 0, 0, width, height);
+
+    // Stop camera before async blob — canvas already has the pixels
+    stopWebcam();
+
+    const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/jpeg", 0.92));
+    addBlobAsAttachment(blob, `photo_${Date.now()}.jpg`, "image/jpeg");
+  };
+
+  const captureScreenshot = async () => {
+    try {
+      setAttachmentMenuOpen(false);
+
+      // Step 1: Open the browser's native screen/tab/window picker
+      const stream = await navigator.mediaDevices.getDisplayMedia({
+        video: { cursor: "always" },
+        audio: false,
+      });
+
+      // Step 2: Attach stream to a hidden video element (must be in DOM for frame decoding)
+      const video = document.createElement("video");
+      video.muted = true;
+      video.playsInline = true;
+      video.style.cssText = "position:fixed;top:-9999px;left:-9999px;";
+      document.body.appendChild(video);
+      video.srcObject = stream;
+
+      // Step 3: Wait for the 'playing' event — this guarantees real frames are decoded
+      await new Promise((resolve) => {
+        video.addEventListener("playing", resolve, { once: true });
+        video.play().catch(() => {});
+        setTimeout(resolve, 4000); // safety timeout
+      });
+
+      // Step 4: Wait one extra rAF cycle for the frame to be committed to the compositor
+      await new Promise(r => requestAnimationFrame(r));
+
+      // Step 5: Draw to canvas
+      const width = video.videoWidth || 1280;
+      const height = video.videoHeight || 720;
+      const canvas = document.createElement("canvas");
+      canvas.width = width;
+      canvas.height = height;
+      canvas.getContext("2d").drawImage(video, 0, 0, width, height);
+
+      // Step 6: Stop stream and clean up DOM
+      stream.getTracks().forEach(t => t.stop());
+      video.srcObject = null;
+      document.body.removeChild(video);
+
+      // Step 7: Get blob and add as attachment
+      const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/png"));
+      addBlobAsAttachment(blob, `screenshot_${Date.now()}.png`, "image/png");
+
+    } catch (err) {
+      console.error("Screen capture error:", err);
+      // NotAllowedError / AbortError = user closed the picker — silent
+      if (err.name !== "NotAllowedError" && err.name !== "AbortError") {
+        alert("Could not capture screenshot. Please try again.");
+      }
+    }
+  };
+
   const handleLogout = () => {
     localStorage.removeItem("isLoggedIn");
     localStorage.removeItem("userName");
@@ -132,7 +422,22 @@ export default function App() {
     e.stopPropagation();
     console.log(`Action: ${action} on chat ${id}`);
     setActiveMenuIdx(null);
-    // Placeholder for actual logic
+    if (action === "Delete") {
+      setChatHistory(prev => prev.filter(chat => chat.id !== id));
+    } else if (action === "Rename") {
+      const chatToRename = chatHistory.find(chat => chat.id === id);
+      const newTitle = prompt("Rename chat:", chatToRename?.title || "");
+      if (newTitle && newTitle.trim()) {
+        setChatHistory(prev => prev.map(chat => chat.id === id ? { ...chat, title: newTitle.trim() } : chat));
+      }
+    } else if (action === "Share") {
+      const shareUrl = `${window.location.origin}/chat/${id}`;
+      navigator.clipboard.writeText(shareUrl).then(() => {
+        alert("Share link copied to clipboard!");
+      }).catch(err => {
+        console.error("Could not copy text: ", err);
+      });
+    }
   };
 
 
@@ -152,9 +457,28 @@ export default function App() {
     setTheme(theme === "dark" ? "light" : "dark");
   };
 
+  // Create Image / Video handlers
+  const handleCreateImage = () => {
+    setCreateMode(createMode === "image" ? null : "image");
+    setInput("");
+    setTimeout(() => inputRef.current?.focus(), 50);
+  };
+
+  const handleCreateVideo = () => {
+    // Navigate to pricing; PaymentSuccess will return with flag
+    navigate("/pricing", { state: { fromVideoCreate: true } });
+  };
+
   const handleSend = (optionalText) => {
     const textToSend = typeof optionalText === 'string' ? optionalText : input;
-    if (!textToSend.trim()) return;
+    if (!textToSend.trim() && attachments.length === 0 && !createMode) return;
+    // Build final text with create prefix if needed
+    let finalText = textToSend;
+    if (createMode === "image" && textToSend.trim()) {
+      finalText = `[Create Image] ${textToSend.trim()}`;
+    } else if (createMode === "video" && textToSend.trim()) {
+      finalText = `[Create Video] ${textToSend.trim()}`;
+    }
 
     // If not logged in, show auth modal
     if (!isLoggedIn) {
@@ -162,8 +486,15 @@ export default function App() {
       return;
     }
 
-    setMessages([...messages, { role: "user", text: textToSend }]);
+    setMessages([...messages, { 
+      role: "user", 
+      text: finalText,
+      attachments: [...attachments],
+      createMode: createMode,
+    }]);
     if (textToSend === input) setInput("");
+    setAttachments([]);
+    setCreateMode(null);
 
     // Auto-focus input after send
     setTimeout(() => inputRef.current?.focus(), 50);
@@ -190,23 +521,169 @@ export default function App() {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
 
+  useEffect(() => {
+    const textarea = inputRef.current;
+    if (textarea) {
+      textarea.style.height = "auto";
+      textarea.style.height = `${textarea.scrollHeight}px`;
+    }
+  }, [input, createMode]);
+
+  const handleKeyDown = (e) => {
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault();
+      handleSend();
+    }
+  };
+
   const renderInputArea = (variantClass) => (
     <div className={`input-area ${variantClass}`}>
-      <div className="input-wrapper">
-        <input
-          ref={inputRef}
-          type="text"
-          placeholder="Message SmartAI..."
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-          onKeyDown={(e) => e.key === "Enter" && handleSend()}
-        />
-        <button
-          className={`send-btn ${input.trim() ? "active" : ""}`}
-          onClick={handleSend}
-        >
-          <Send size={18} />
-        </button>
+      <input
+        type="file"
+        ref={fileInputRef}
+        style={{ display: "none" }}
+        onChange={handleFileChange}
+        multiple
+      />
+      <input
+        type="file"
+        ref={photoInputRef}
+        style={{ display: "none" }}
+        accept="image/*"
+        onChange={handleFileChange}
+        multiple
+      />
+      <input
+        type="file"
+        ref={cameraInputRef}
+        style={{ display: "none" }}
+        accept="image/*"
+        capture="environment"
+        onChange={handleFileChange}
+      />
+
+      <div className="input-wrapper-container">
+        {attachments.length > 0 && (
+          <div className="attachment-previews-container">
+            {attachments.map((att) => (
+              <div key={att.id} className="attachment-preview-card">
+                {att.type.startsWith("image/") ? (
+                  <img src={att.url} alt={att.name} className="att-preview-img" />
+                ) : (
+                  <div className="att-preview-file-icon">
+                    <File size={20} />
+                  </div>
+                )}
+                <span className="att-preview-name">{att.name}</span>
+                <button
+                  className="remove-att-btn"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    removeAttachment(att.id);
+                  }}
+                >
+                  <X size={12} />
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
+
+        <div className={`input-wrapper ${createMode ? "input-wrapper--create" : ""}`}>
+          <button
+            type="button"
+            className={`attach-btn ${attachmentMenuOpen ? "active" : ""}`}
+            onClick={(e) => {
+              e.stopPropagation();
+              setAttachmentMenuOpen(!attachmentMenuOpen);
+            }}
+          >
+            <Plus size={20} />
+          </button>
+          
+          {attachmentMenuOpen && (
+            <div className="attachment-menu" onClick={(e) => e.stopPropagation()}>
+              {isMobileDevice ? (
+                <>
+                  <button onClick={() => fileInputRef.current?.click()}>
+                    <File size={16} /> Files
+                  </button>
+                  <button onClick={() => photoInputRef.current?.click()}>
+                    <Image size={16} /> Photo
+                  </button>
+                  <button onClick={() => cameraInputRef.current?.click()}>
+                    <Camera size={16} /> Camera
+                  </button>
+                </>
+              ) : (
+                <>
+                  <button onClick={() => fileInputRef.current?.click()}>
+                    <File size={16} /> Add photos and files
+                  </button>
+                  <button onClick={captureScreenshot}>
+                    <Monitor size={16} /> Take screenshot
+                  </button>
+                  <button onClick={startWebcam}>
+                    <Camera size={16} /> Take photo
+                  </button>
+                </>
+              )}
+            </div>
+          )}
+
+          {/* Create mode tag shown inside input row */}
+          {createMode && (
+            <div className={`create-mode-tag create-mode-tag--${createMode}`}>
+              <span className="create-mode-tag-icon">
+                {createMode === "image" ? <CreateImageIcon size={15} /> : <CreateVideoIcon size={15} />}
+              </span>
+              <span className="create-mode-tag-label">
+                <span className="create-mode-prefix">Create </span>
+                {createMode === "image" ? "image" : "video"}
+              </span>
+              <button
+                className="create-mode-tag-close"
+                onClick={() => setCreateMode(null)}
+                title="Remove"
+              >
+                <X size={12} />
+              </button>
+            </div>
+          )}
+
+          <textarea
+            ref={inputRef}
+            placeholder={createMode ? (createMode === "image" ? "Describe the image..." : "Describe the video...") : "Message SmartAI..."}
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            onKeyDown={handleKeyDown}
+            rows={1}
+          />
+          <button
+            className={`send-btn ${input.trim() || attachments.length > 0 || createMode ? "active" : ""}`}
+            onClick={handleSend}
+          >
+            <Send size={18} />
+          </button>
+        </div>
+
+        {/* CREATE BUTTONS ROW */}
+        <div className="create-buttons-row">
+          <button
+            className={`create-action-btn create-action-btn--image ${createMode === "image" ? "active" : ""}`}
+            onClick={handleCreateImage}
+          >
+            <CreateImageIcon size={17} />
+            <span>Create image</span>
+          </button>
+          <button
+            className="create-action-btn create-action-btn--video"
+            onClick={handleCreateVideo}
+          >
+            <CreateVideoIcon size={17} />
+            <span>Create video</span>
+          </button>
+        </div>
       </div>
       <p className="input-disclaimer">
         SmartAI can make mistakes. Consider verifying important information.
@@ -364,9 +841,10 @@ export default function App() {
                 <button 
                   key={idx}
                   className="suggested-question-card"
-                  onClick={() => handleSend(q)}
+                  onClick={() => handleSend(q.text)}
                 >
-                  <p>{q}</p>
+                  <span className="suggested-question-icon">{q.icon}</span>
+                  <p>{q.text}</p>
                 </button>
               ))}
             </div>
@@ -384,7 +862,32 @@ export default function App() {
                       {msg.role === "user" ? <User size={20} /> : <Zap size={20} fill="currentColor" />}
                     </div>
                     <div className="message-content">
-                      <div className="message-text">{msg.text}</div>
+                      {msg.attachments && msg.attachments.length > 0 && (
+                        <div className="message-attachments">
+                          {msg.attachments.map((att) => (
+                            <div key={att.id} className="message-attachment-item">
+                              {att.type.startsWith("image/") ? (
+                                <img
+                                  src={att.url}
+                                  alt={att.name}
+                                  className="message-attachment-img"
+                                  onClick={() => window.open(att.url, '_blank')}
+                                />
+                              ) : (
+                                <a
+                                  href={att.url}
+                                  download={att.name}
+                                  className="message-attachment-file"
+                                >
+                                  <File size={16} />
+                                  <span>{att.name}</span>
+                                </a>
+                              )}
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                      {msg.text && <div className="message-text">{msg.text}</div>}
                       <div className="message-actions">
                         <button
                           className="action-btn"
@@ -443,6 +946,29 @@ export default function App() {
               </button>
               <button className="auth-modal-btn signup" onClick={() => navigate("/signup")}>
                 Sign Up
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* WEBCAM CAPTURE MODAL */}
+      {webcamOpen && (
+        <div className="webcam-modal-overlay">
+          <div className="webcam-modal">
+            <button className="webcam-modal-close" onClick={stopWebcam}>
+              <X size={20} />
+            </button>
+            <h3>Take a Photo</h3>
+            <div className="webcam-video-container">
+              <video ref={videoRef} autoPlay playsInline muted />
+            </div>
+            <div className="webcam-modal-buttons">
+              <button className="webcam-capture-btn" onClick={capturePhoto}>
+                Capture Photo
+              </button>
+              <button className="webcam-cancel-btn" onClick={stopWebcam}>
+                Cancel
               </button>
             </div>
           </div>

@@ -1,5 +1,5 @@
 
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import "../styles/PricingPage.css";
 const plans = [
@@ -49,9 +49,11 @@ const plans = [
 
 export default function PricingPage() {
   const navigate = useNavigate();
+  const location = useLocation();
+  const fromVideoCreate = location.state?.fromVideoCreate || false;
 
   const handleUpgrade = (plan) => {
-    navigate("/order-summary", { state: { plan } });
+    navigate("/order-summary", { state: { plan, fromVideoCreate } });
   };
 
   return (
